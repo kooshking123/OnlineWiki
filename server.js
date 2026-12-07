@@ -2246,7 +2246,7 @@ function _uploadsBreadcrumb(folderPath) {
 }
 
 // ─── Folder Tree JSON API (T7) ───────────────────────────────────────────────
-app.get('/uploads/folders/tree', ensureAuth, async (req, res) => {
+app.get('/uploads/folders/tree', ensureRole('editor'), async (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   try {
     const tree = await buildFolderTree(UPLOADS_BASE_DIR);
@@ -2572,7 +2572,8 @@ app.post('/uploads', ensureRole('editor'), async (req, res, next) => {
 });
 
 // ─── T6: GET /uploads listing with ?path= ─────────────────────────────────────
-app.get('/uploads', ensureAuth, async (req, res) => {
+// Documents manager is an editor+ feature — Readers get 403 and no sidebar link.
+app.get('/uploads', ensureRole('editor'), async (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
@@ -3539,7 +3540,8 @@ function buildOrphanInventory(scopeFolderPath) {
 // Backward compat: no ?path= → flat ALL-FILES recursive array (old signature used
 // by sidebar attach + legacy clients). With ?path= → { currentPath, breadcrumb,
 // subfolders[], files[] } for folder-aware TinyMCE / insert-media picker.
-app.get('/api/uploads', ensureAuth, (req, res) => {
+// Editor+ only — this exposes the Documents manager listing.
+app.get('/api/uploads', ensureRole('editor'), (req, res) => {
   if (typeof req.query.path === 'string') {
     try {
       const structured = listUploadsFolder(req.query.path || '');

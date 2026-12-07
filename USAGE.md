@@ -10,19 +10,24 @@ route-by-route behaviour, see the project [README.md](./README.md). For what cha
 
 | Permission / Capability | **Reader** | **Editor** | **Administrator** |
 |---|---|---|---|
-| View pages, attachments, search, download files | ✅ yes | ✅ yes | ✅ yes |
+| View pages, attachments, search, **download attachments from pages** | ✅ yes | ✅ yes | ✅ yes |
 | Switch light / dark theme, update own profile / avatar, change own password | ✅ yes | ✅ yes | ✅ yes |
+| **View the Documents manager** (`/uploads` page + folder listing APIs) | ❌ no (403 Forbidden; the Documents link is not rendered in the sidebar) | ✅ yes | ✅ yes |
 | Create new pages, edit, rename, delete pages; promote/demote/up/down reorder | ❌ no | ✅ yes | ✅ yes |
 | Upload files; delete uploaded files | ❌ no | ✅ yes | ✅ yes |
-| **Uploads folder operations**: create / rename / delete empty folders, **move files between folders** (Move selected toolbar) | ❌ no (Readers see all upload folders & files read-only, all buttons visible-but-disabled with tooltip) | ✅ yes | ✅ yes |
+| **Uploads folder operations**: create / rename / delete empty folders, **move files between folders** (Move selected toolbar) | ❌ no | ✅ yes | ✅ yes |
 | **Bidirectional orphan upload repair** (6 actions: Adopt, Delete orphan, Adopt All, Remove Record, Prune Dangling, Global Prune Dangling) | ❌ no | ✅ yes (all 6 actions write audit events; server `ensureRole('editor')` cannot be bypassed by crafting a POST by hand) | ✅ yes |
 | Manage users (invite, disable, reset password, change role to reader/editor/admin), site branding + logo, site title / tagline, configure LDAP, set registration policy | ❌ no | ❌ no | ✅ yes |
-| Hand-crafted POST guard (enforced server side regardless of client disabled state) | — every write endpoint has `ensureRole('editor')` or `ensureRole('administrator')` middleware — |
+| Hand-crafted request guard (enforced server side regardless of client state) | — the Documents manager page (`GET /uploads`), the folder-tree API (`GET /uploads/folders/tree`), the picker API (`GET /api/uploads`), and every upload/folder/orphan write route all require `ensureRole('editor')`; user-management and settings routes require `ensureRole('administrator')` — |
 
-> **Role enforcement**: Reader buttons are never hidden from the DOM (project UX convention
-> of *visible-disabled with tooltip*, not conditionally-rendered). This means a Reader who
-> removes the `disabled` attribute in devtools still gets **HTTP 403 Forbidden** server-side;
-> nothing writes.
+> **Role enforcement**: Readers have **no access** to the Documents manager — `GET /uploads`
+> returns **HTTP 403 Forbidden** and the sidebar hides the Documents link entirely. Within the
+> manager, editor/admin controls follow the project UX convention of *visible-disabled with
+> tooltip* for the non-applicable state; a tampered request still gets a server-side **HTTP 403**
+> because every write route carries `ensureRole('editor')` middleware. Readers can still
+> **download** files that are attached to pages they are allowed to read (the `/uploads/<path>`
+> and `/uploads/download/<name>` serve routes stay open to any authenticated user so page
+> attachments keep working).
 
 ---
 

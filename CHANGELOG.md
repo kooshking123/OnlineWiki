@@ -105,10 +105,12 @@ deployment milestone.
   (New Folder, Move *selected-count*, Adopt All, Prune Dangling, Global Prune Dangling) +
   three rowgroups (folders, files, dangling records) with independent client-side live
   search scoping.
-- **Role permissions clarified:** `reader` = view only, `editor` = create/edit/delete
-  pages, upload & delete files, **create/rename/delete folders & move files between them**,
-  **repair orphans (6 actions total)**; `administrator` = everything + user management +
-  site branding/settings.
+- **Role permissions clarified:** `reader` = read pages + download page attachments only —
+  **no access to the Documents manager** (`GET /uploads`, folder-tree API, and picker API all
+  return 403; the sidebar Documents link is not rendered for Readers); `editor` =
+  create/edit/delete pages, upload & delete files, **view the Documents manager**,
+  **create/rename/delete folders & move files between them**, **repair orphans (6 actions
+  total)**; `administrator` = everything + user management + site branding/settings.
 - **Page view/edit delete cascades:** when deleting a page, its referenced attachments
   (both root-level `storedName` and nested `folderPath/storedName`) are removed from
   `uploads.json` before the file is unlinked from disk — eliminating dangling-record
